@@ -381,4 +381,55 @@ struct PomodoroTimerTests {
         #expect(timer.workedMinutesToday == 0)
         #expect(timer.workedMinutes(on: "2026-11-16") == 1)
     }
+
+    @Test
+    func settingsChangesDuringRingingPersistWithoutBreakingRingingState() {
+        var currentDate = Date(timeIntervalSince1970: 1_000)
+        let timer = PomodoroTimer(workMinutes: 1, breakMinutes: 1, targetCycles: 4, now: { currentDate })
+
+        // Complete Cycle 1 Work -> Break -> Cycle 2 Work (ringing)
+        timer.start()
+        currentDate = currentDate.addingTimeInterval(60)
+        #expect(timer.tick())
+        #expect(timer.acknowledge(autoStartNext: true))
+        currentDate = currentDate.addingTimeInterval(60)
+        #expect(timer.tick())
+        #expect(timer.acknowledge(autoStartNext: true))
+        currentDate = currentDate.addingTimeInterval(60)
+        #expect(timer.tick())
+        #expect(timer.status == .ringing)
+        #expect(timer.phase == .work)
+        #expect(timer.currentCycleNumber == 2)
+
+        // Adjusting Settings while ringing preserves .ringing state until acknowledged.
+        timer.setWorkMinutes(30)
+        timer.setBreakMinutes(10)
+        timer.setTargetCycles(6)
+        #expect(timer.status == .ringing)
+        #expect(timer.workMinutes == 30)
+        #expect(timer.breakMinutes == 10)
+        #expect(timer.targetCycles == 6)
+
+        timer.resetDurationsToDefault()
+        #expect(timer.status == .ringing)
+        #expect(timer.workMinutes == 25)
+        #expect(timer.breakMinutes == 5)
+        #expect(timer.targetCycles == 4)
+
+        // Acknowledging applies the updated break length cleanly.
+        #expect(timer.acknowledge())
+        #expect(timer.status == .idle)
+        #expect(timer.phase == .breakTime)
+        #expect(timer.remainingSeconds == 5 * 60)
+
+        // Calling resetCycleProgress() from ringing returns to Cycle 1 idle.
+        timer.start()
+        currentDate = currentDate.addingTimeInterval(300)
+        #expect(timer.tick())
+        #expect(timer.status == .ringing)
+        timer.resetCycleProgress()
+        #expect(timer.status == .idle)
+        #expect(timer.currentCycleNumber == 1)
+        #expect(timer.remainingSeconds == 5 * 60)
+    }
 }

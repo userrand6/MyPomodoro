@@ -334,7 +334,7 @@ public final class PomodoroTimer {
 
     /// Returns a Sunday-to-Saturday GitHub-style grid for the last `weeks` weeks.
     /// Future days in the final week column are `nil`.
-    public func heatmapGrid(weeks: Int = 19) -> [[HeatmapDay?]] {
+    public func heatmapGrid(weeks: Int = 22) -> [[HeatmapDay?]] {
         let clampedWeeks = max(1, weeks)
         let currentDate = now()
         let logicalToday = Self.pomodoroLogicalDate(for: currentDate, calendar: calendar)

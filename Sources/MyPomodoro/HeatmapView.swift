@@ -4,7 +4,7 @@ import PomodoroCore
 /// Lightweight GitHub-style contribution heatmap rendered directly via AppKit/CoreGraphics.
 @MainActor
 final class HeatmapView: NSView {
-    static let weeksCount = 19
+    static let weeksCount = 22
 
     private static let cellSize: CGFloat = 11
     private static let cellSpacing: CGFloat = 2

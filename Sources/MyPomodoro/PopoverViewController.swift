@@ -69,18 +69,21 @@ final class PopoverViewController: NSViewController {
     private let resetDefaultsButton = NSButton(title: "Defaults", target: nil, action: nil)
     private let settingsQuitButton = NSButton(title: "Quit MyPomodoro", target: nil, action: nil)
     private let doneSettingsButton = NSButton(title: "Done", target: nil, action: nil)
+    private static let popoverWidth: CGFloat = 340
+    private static let contentPadding: CGFloat = 14
+
     private var autoStartNextEnabled = false
     private var lastMuteIconState: Bool?
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 292, height: 249))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: Self.popoverWidth, height: 249))
         self.view = root
 
         setupTimerContainer()
         setupSettingsContainer()
 
         NSLayoutConstraint.activate([
-            root.widthAnchor.constraint(equalToConstant: 292)
+            root.widthAnchor.constraint(equalToConstant: Self.popoverWidth)
         ])
 
         applyPageVisibility()
@@ -99,9 +102,12 @@ final class PopoverViewController: NSViewController {
         headerRow.translatesAutoresizingMaskIntoConstraints = false
 
         phaseLabel.font = .systemFont(ofSize: 12, weight: .bold)
+        phaseLabel.lineBreakMode = .byTruncatingTail
+        phaseLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         workedTodayLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
         workedTodayLabel.textColor = .secondaryLabelColor
         workedTodayLabel.alignment = .right
+        workedTodayLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         workedTodayLabel.toolTip = "Minutes worked today"
 
         let headerSpacer = NSView()
@@ -212,7 +218,6 @@ final class PopoverViewController: NSViewController {
         heatmapSection.spacing = 8
         addSeparator(to: heatmapSection)
         heatmapSection.addArrangedSubview(heatmapView)
-        heatmapView.widthAnchor.constraint(equalTo: heatmapSection.widthAnchor).isActive = true
         timerContainer.addArrangedSubview(heatmapSection)
         heatmapSection.widthAnchor.constraint(equalTo: timerContainer.widthAnchor).isActive = true
         heatmapSection.isHidden = true
@@ -478,10 +483,10 @@ final class PopoverViewController: NSViewController {
         if active.superview !== view {
             view.addSubview(active)
             NSLayoutConstraint.activate([
-                active.topAnchor.constraint(equalTo: view.topAnchor, constant: 14),
-                active.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
-                active.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
-                active.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -14)
+                active.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.contentPadding),
+                active.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Self.contentPadding),
+                active.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Self.contentPadding),
+                active.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Self.contentPadding)
             ])
         }
         updatePreferredSize()
@@ -491,9 +496,11 @@ final class PopoverViewController: NSViewController {
         guard isViewLoaded else { return }
         let active = showingSettings ? settingsContainer : timerContainer
         active.layoutSubtreeIfNeeded()
-        let contentHeight = active.fittingSize.height
-        let size = NSSize(width: 292, height: ceil(contentHeight + 28))
-        if size.height > 28 {
+        let fitting = active.fittingSize
+        let width = max(Self.popoverWidth, ceil(fitting.width + Self.contentPadding * 2))
+        let height = ceil(fitting.height + Self.contentPadding * 2)
+        let size = NSSize(width: width, height: height)
+        if size.height > Self.contentPadding * 2 && size != preferredContentSize {
             preferredContentSize = size
             onPreferredSizeChanged?(size)
         }
@@ -541,7 +548,6 @@ final class PopoverViewController: NSViewController {
         settingsAutoStartNextCheckbox.state = autoStartNext ? .on : .off
         settingsShowHeatmapCheckbox.state = showHeatmap ? .on : .off
 
-        let wasHeatmapHidden = heatmapSection.isHidden
         heatmapSection.isHidden = !showHeatmap
         if showHeatmap {
             heatmapView.update(grid: timer.heatmapGrid(weeks: HeatmapView.weeksCount))
@@ -560,8 +566,6 @@ final class PopoverViewController: NSViewController {
             muteButton.toolTip = isMuted ? "Sound muted — click to unmute" : "Mute alarm sound"
             lastMuteIconState = isMuted
         }
-
-        let wasRingingHidden = ringingControlsStack.isHidden
 
         switch timer.status {
         case .idle:
@@ -611,19 +615,16 @@ final class PopoverViewController: NSViewController {
             ringingControlsStack.isHidden = false
         }
 
-        let isRinging = timer.status == .ringing
         skipPhaseButton.title = "Skip \(timer.phase.displayName)"
         skipPhaseButton.toolTip = "Skip current \(timer.phase.displayName) cycle"
         extend1Button.isEnabled = true
         extend5Button.isEnabled = true
-        resetDefaultsButton.isEnabled = !isRinging
-        resetCycleProgressButton.isEnabled = !isRinging
-        settingsWorkStepper.isEnabled = !isRinging
-        settingsBreakStepper.isEnabled = !isRinging
+        resetDefaultsButton.isEnabled = true
+        resetCycleProgressButton.isEnabled = true
+        settingsWorkStepper.isEnabled = true
+        settingsBreakStepper.isEnabled = true
 
-        if wasRingingHidden != ringingControlsStack.isHidden || wasHeatmapHidden != heatmapSection.isHidden {
-            updatePreferredSize()
-        }
+        updatePreferredSize()
     }
 
     private func addSeparator(to stack: NSStackView) {

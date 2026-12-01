@@ -154,6 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popoverViewController.onReset = { [weak self] in
             guard let self else { return }
             self.alarmPlayer.stop()
+            self.ringPulseOn = false
             self.timer.reset()
             self.saveDailyWorked()
             self.syncTickTimer()
@@ -228,6 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popoverViewController.onResetCycleProgress = { [weak self] in
             guard let self else { return }
             self.alarmPlayer.stop()
+            self.ringPulseOn = false
             self.timer.resetCycleProgress()
             self.saveDailyWorked()
             self.syncTickTimer()
