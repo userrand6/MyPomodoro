@@ -1,8 +1,16 @@
 # MyPomodoro
 
-## Vibe coded pomodoro that is a bit more persistant in reminding you of breaks and allows to delay breaks/working ab it
 
-.
+
+### Vibe coded pomodoro that is a bit more persuasive in reminding you of breaks and allows to delay breaks/working a bit
+
+```Shell
+
+brew tap userrand6/tap
+brew install mypomodoro
+brew services start mypomodoro
+```
+
 
 ## Features
 
@@ -54,7 +62,7 @@ A ready-to-use Homebrew formula template is included at `Formula/mypomodoro.rb`.
    ```
 2. Compute the SHA-256 checksum of the GitHub release tarball:
    ```sh
-   curl -sL https://github.com/<your-username>/MyPomodoro/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256
+   curl -sL https://github.com/userrand6/MyPomodoro/archive/refs/tags/v0.1.0.tar.gz | shasum -a 256
    ```
 3. Copy `Formula/mypomodoro.rb` into your tap repository (e.g. `homebrew-tap/Formula/mypomodoro.rb`), and update:
    - `homepage`
@@ -62,7 +70,7 @@ A ready-to-use Homebrew formula template is included at `Formula/mypomodoro.rb`.
    - `sha256` (from step 2)
 4. Install from your tap:
    ```sh
-   brew tap <your-username>/tap
+   brew tap userrand6/tap
    brew install mypomodoro
    ```
 5. Start it from Homebrew:
